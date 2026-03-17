@@ -25,6 +25,11 @@ movie-recommendation-system-using-bag-of-words/
 ---
 
 ## 📊 Dataset Information
+
+The dataset used in this project is publicly available on Kaggle:
+
+https://www.kaggle.com/datasets/chaitanyasood1/tmdb-5000-movies
+
 The dataset contains movie-related information such as:
 - Movie Title  
 - Genres  
