@@ -1,75 +1,89 @@
+import ast
+from pathlib import Path
 
 import pandas as pd
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+DATA_PATH = Path(__file__).resolve().parent / "data" / "tmdb_5000_movies.csv"
+REQUIRED_COLUMNS = ["id", "title", "genres", "keywords", "overview", "vote_average"]
 
-# Load movie dataset
-movies = pd.read_csv("data/tmdb_5000_movies.csv")
-
-
-# Convert JSON-style columns into readable text
-import ast
 
 def extract_names(value):
+    """Parse JSON-like TMDB list columns into a space-separated string of names."""
+    if not isinstance(value, str) or not value.strip():
+        return ""
     try:
         data = ast.literal_eval(value)
-        return " ".join(item["name"] for item in data)
-    except:
+        if not isinstance(data, list):
+            return ""
+        return " ".join(
+            str(item["name"])
+            for item in data
+            if isinstance(item, dict) and item.get("name")
+        )
+    except (ValueError, SyntaxError, TypeError):
         return ""
 
 
-# Process genres and keywords
-movies["genres"] = movies["genres"].apply(extract_names)
-movies["keywords"] = movies["keywords"].apply(extract_names)
+def _load_model():
+    """Load the dataset and build the Bag-of-Words feature matrix."""
+    df = pd.read_csv(DATA_PATH, usecols=REQUIRED_COLUMNS)
+    df = df.dropna(subset=["title"]).reset_index(drop=True)
+    df["title"] = df["title"].astype(str)
+    df["_title_lower"] = df["title"].str.strip().str.lower()
 
-# Combine features for Bag of Words
-movies["BigString"] = (
-    movies["genres"] + " " + movies["keywords"]
-)
+    genres_text = df["genres"].apply(extract_names)
+    keywords_text = df["keywords"].apply(extract_names)
+    big_string = (genres_text + " " + keywords_text).fillna("")
 
-# Fill missing values
-movies["BigString"] = movies["BigString"].fillna("")
-
-# Create Bag of Words matrix
-count = CountVectorizer()
-count_matrix = count.fit_transform(movies["BigString"])
-
-# Calculate cosine similarity
-cosine_sim = cosine_similarity(count_matrix, count_matrix)
+    vectorizer = CountVectorizer()
+    count_matrix = vectorizer.fit_transform(big_string)
+    return df, count_matrix
 
 
-# Recommendation function
+# Built once at module import; similarities are computed per query to keep
+# memory usage minimal (~38 KB per lookup instead of a ~184 MB dense matrix).
+movies, _count_matrix = _load_model()
+
+
 def recommend(movie_title, number=10):
-
-    matching_movies = movies[
-        movies["title"].str.lower() == movie_title.lower()
-    ]
-
-    if matching_movies.empty:
+    """Return top-N similar movies using Bag-of-Words and cosine similarity."""
+    if not movie_title or number <= 0:
         return []
 
-    movie_index = matching_movies.index[0]
+    target = str(movie_title).strip().lower()
+    matching = movies.index[movies["_title_lower"] == target]
+    if matching.empty:
+        return []
 
-    scores = list(enumerate(cosine_sim[movie_index]))
+    movie_index = int(matching[0])
+    similarities = cosine_similarity(
+        _count_matrix[movie_index], _count_matrix
+    ).ravel()
 
-    scores = sorted(
-        scores,
-        key=lambda x: x[1],
-        reverse=True
-    )
-
-    scores = scores[1:number + 1]
+    # Exclude the queried movie itself, then sort descending by similarity.
+    ranked = sorted(
+        (
+            (idx, float(score))
+            for idx, score in enumerate(similarities)
+            if idx != movie_index
+        ),
+        key=lambda item: item[1],
+        reverse=True,
+    )[:number]
 
     recommendations = []
-
-    for index, score in scores:
-        recommendations.append({
-            "title": movies.iloc[index]["title"],
-            "movie_id": movies.iloc[index]["id"],
-            "similarity": round(float(score), 3),
-            "overview": movies.iloc[index]["overview"],
-            "rating": movies.iloc[index]["vote_average"]
-        })
+    for index, score in ranked:
+        row = movies.iloc[index]
+        recommendations.append(
+            {
+                "title": row["title"],
+                "movie_id": row["id"],
+                "similarity": round(score, 3),
+                "overview": row["overview"],
+                "rating": row["vote_average"],
+            }
+        )
 
     return recommendations

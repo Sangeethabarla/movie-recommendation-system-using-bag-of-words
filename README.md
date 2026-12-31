@@ -1,137 +1,88 @@
-# 🎬 Movie Recommendation System (NLP - Bag of Words)
+# 🎬 CineMatch — Movie Recommendation System (NLP)
 
-## 🔷 Overview
-This project is a **Content-Based Movie Recommendation System** built using Natural Language Processing (NLP) techniques. It recommends movies similar to a given movie based on their features such as genres, keywords, and overview.
+A **Content-Based Movie Recommendation System** built with **Natural Language Processing (Bag-of-Words)**, **Cosine Similarity**, and a dark cinematic **Streamlit** web UI (`CineMatch`).
 
-The system uses the **Bag of Words (BoW)** approach to convert textual data into numerical form and **Cosine Similarity** to find similar movies.
+Given any movie from the TMDB 5000 dataset, CineMatch analyzes its **genres** and **keywords**, computes cosine similarity on-demand, and surfaces the most similar films with match scores, sorting, and full movie profiles.
 
 ---
 
-## 🎯 Objective
-The main objective of this project is to:
-- Build a movie recommendation system using NLP
-- Convert text data into vectors using Bag of Words
-- Recommend similar movies based on content similarity
+## ✨ Features
+
+- **NLP Recommendation Engine** — Uses `CountVectorizer` (Bag-of-Words) and cosine similarity over combined movie genres and keywords.
+- **Memory-Efficient Inference** — Computes similarity per query (~38 KB) instead of allocating a dense `4803 × 4803` matrix (~184 MB), keeping startup fast and free-tier deployment friendly.
+- **Interactive Discovery UI** — Filter by genre, search 4,800+ movies, jump in via quick-pick chips, and sort results by Match Score, Rating, or Release Year.
+- **Movie Profile Pages** — View full synopses, ratings, vote counts, box office figures, and one-click *More Like This* recommendations.
+- **Zero External API Dependency** — Styled genre-tinted poster cards load instantaneously offline and on every deployment.
 
 ---
 
 ## 📁 Project Structure
-movie-recommendation-system-using-bag-of-words/
-│── movie_recommendation.ipynb # Main notebook
-│── dataset.csv / tmdb dataset # Movie dataset
-│── README.md # Documentation
 
-
----
-
-## 📊 Dataset Information
-
-The dataset used in this project is publicly available on Kaggle:
-
-https://www.kaggle.com/datasets/chaitanyasood1/tmdb-5000-movies
-
-The dataset contains movie-related information such as:
-- Movie Title  
-- Genres  
-- Keywords  
-- Cast  
-- Crew  
-- Overview  
-
-👉 These features are combined to create a **text representation** of each movie.
-
----
-
-## ⚙️ Technologies Used
-- Python 🐍  
-- Jupyter Notebook  
-- Pandas  
-- NumPy  
-- Scikit-learn  
-- NLP (Bag of Words / CountVectorizer)  
-
----
-
-## 🔍 Methodology
-
-### 🔹 1. Data Preprocessing
-- Removed null values  
-- Selected important features  
-- Combined text features into a single column  
-
-### 🔹 2. Text Vectorization
-- Used **Bag of Words (CountVectorizer)** to convert text into vectors  
-
-### 🔹 3. Similarity Calculation
-- Applied **Cosine Similarity** to measure similarity between movies  
-
-### 🔹 4. Recommendation
-- Input: Movie name  
-- Output: List of similar movies  
-
-👉 The system recommends top similar movies based on content similarity :contentReference[oaicite:1]{index=1}
-
----
-
-## 📈 Results
-
-- The system successfully recommends similar movies based on input  
-- Movies with similar genres, keywords, and cast are grouped together  
-- The recommendations are relevant and meaningful  
-
-### 🔷 Example Output
-Input: `Avatar`  
-Output:
-- Guardians of the Galaxy  
-- John Carter  
-- Star Trek  
-- Avengers  
-- Interstellar  
-
----
-
-## 🚀 How to Run
-
-### 🔹 Step 1: Clone Repository
-```bash
-git clone https://github.com/Sangeethabarla/movie-recommendation-system-using-bag-of-words.git
+```text
+movie-recommendation-system/
+├── .streamlit/
+│   └── config.toml                                 # Dark/gold theme & server defaults
+├── assets/
+│   └── style.css                                   # Custom responsive UI styling
+├── data/
+│   └── tmdb_5000_movies.csv                        # TMDB 5000 movies dataset
+├── app.py                                          # CineMatch Streamlit application
+├── recommender.py                                  # Bag-of-Words similarity engine
+├── test_recommender.py                             # Quick CLI smoke test
+├── movie-recommendation-system-using-bag-of-wor.ipynb  # Exploratory NLP notebook
+├── requirements.txt                                # Python dependencies
+└── README.md
 ```
-### 🔹Step 2: Navigate to Folder
-```bash
-cd movie-recommendation-system-using-bag-of-words
-```
-### 🔹Step 3: Run Notebook
-```bash
-jupyter notebook
-```
-## 📊 Results
-
-The Movie Recommendation System successfully generates relevant movie suggestions based on content similarity. By using the Bag of Words technique and Cosine Similarity, the system identifies movies with similar features such as genres, keywords, and cast.
-
-### 🔷 Key Outcomes
-- The system recommends movies similar to a given input movie  
-- Movies with similar content are grouped effectively  
-- Recommendations are meaningful and relevant  
-
-### 🔷 Insights
-- Content-based filtering works well for movie similarity  
-- Text features play a crucial role in recommendation accuracy  
-- The model performs efficiently even with a simple NLP approach  
 
 ---
 
-## 📌 Conclusion
+## ⚙️ Tech Stack
 
-This project demonstrates how Natural Language Processing techniques like Bag of Words can be used to build an effective movie recommendation system. By converting textual data into numerical vectors and applying similarity measures, the system is able to recommend movies based on their content.
-
-The project provides a strong understanding of content-based recommendation systems and highlights the importance of feature engineering and text processing in NLP applications.
+- **Python 3.11+**
+- **Streamlit** (Web UI & caching)
+- **Pandas & NumPy** (Data preprocessing)
+- **Scikit-learn** (`CountVectorizer`, `cosine_similarity`)
 
 ---
 
-## 🚀 Future Enhancements
+## 🚀 Run Locally
 
-- Use advanced techniques like TF-IDF and Word2Vec  
-- Implement collaborative filtering for better recommendations  
-- Deploy the system as a web application using Streamlit  
-- Improve recommendation accuracy using deep learning models  
-- Add user interface for better interaction  
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Sangeethabarla/movie-recommendation-system-using-bag-of-words.git
+   cd movie-recommendation-system-using-bag-of-words
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Run the smoke test** *(optional)*
+   ```bash
+   python test_recommender.py
+   ```
+
+4. **Launch the app**
+   ```bash
+   streamlit run app.py
+   ```
+   Open `http://localhost:8501` in your browser.
+
+---
+
+## ☁️ Deploy on Streamlit Community Cloud
+
+1. Push this repository to GitHub (make sure `.streamlit/secrets.toml` stays ignored by `.gitignore`).
+2. Visit [share.streamlit.io](https://share.streamlit.io) and sign in with GitHub.
+3. Click **New app** and select:
+   - **Repository:** `Sangeethabarla/movie-recommendation-system-using-bag-of-words`
+   - **Branch:** `main`
+   - **Main file path:** `app.py`
+4. Click **Deploy!** — Streamlit Cloud will install `requirements.txt` and launch CineMatch automatically.
+
+---
+
+## 📊 Dataset
+
+This project uses the [TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/chaitanyasood1/tmdb-5000-movies) containing 4,803 movies with titles, genres, keywords, overviews, ratings, release dates, runtimes, and revenue.
